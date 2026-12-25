@@ -139,12 +139,13 @@ public class GameView extends View {
             float impact=(float)Math.hypot(vx,vy);if(impact>1.5f){b.hp--;score+=b.hp==0?80:25;burst(birdX,birdY,0xFFC98C55,9);vx*=.52f;vy*=.55f;if(b.hp<=0)b.gone=true;}else{vx*=.5f;vy=-Math.abs(vy)*.3f;}
         }}
         for(Pig a:pigs){if(!a.dead&&Math.hypot(birdX-a.x,birdY-a.y)<37){a.dead=true;score+=500;burst(a.x,a.y,0xFF78D96B,22);vx*=.75f;vy*=.75f;}}
-        blocks.removeIf(b->b.gone);
-        if(pigs.stream().allMatch(a->a.dead)){won=true;flying=false;stars=Math.max(1,3-shots/2);score+=stars*150;}
+        for(Iterator<Block> it=blocks.iterator();it.hasNext();)if(it.next().gone)it.remove();
+        if(allPigsGone()){won=true;flying=false;stars=Math.max(1,3-shots/2);score+=stars*150;}
         else if(!flying)return;
         invalidate();
     }
-    private void finishShot(){flying=false;launched=true;if(pigs.stream().allMatch(a->a.dead))won=true;else if(shots>=3)lost=true;else{birdX=155;birdY=ground-100;}}
+    private boolean allPigsGone(){for(Pig a:pigs)if(!a.dead)return false;return true;}
+    private void finishShot(){flying=false;launched=true;if(allPigsGone())won=true;else if(shots>=3)lost=true;else{birdX=155;birdY=ground-100;launched=false;}}
     @Override public boolean onTouchEvent(MotionEvent e){
         float x=e.getX()*W/getWidth(),y=e.getY()*H/getHeight();
         switch(e.getAction()){
