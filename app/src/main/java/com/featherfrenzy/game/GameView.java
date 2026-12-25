@@ -118,7 +118,7 @@ public class GameView extends View {
         p.setColor(Color.WHITE);p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD));p.setTextSize(22);c.drawText("FEATHER FRENZY",38,44,p);
         p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));p.setTextSize(14);p.setColor(0xFFFFD77A);c.drawText(levelNames[level-1]+"  •  LEVEL "+level,40,65,p);
         p.setColor(0xAA173047);c.drawRoundRect(620,18,735,72,18,18,p);p.setColor(Color.WHITE);p.setTextSize(17);c.drawText("★ "+score,643,52,p);
-        p.setColor(0xAA173047);c.drawRoundRect(restartButton,18,18,p);p.setColor(Color.WHITE);c.setTextSize(16);c.drawText("↻ RESET",768,53,p);
+        p.setColor(0xAA173047);c.drawRoundRect(restartButton,18,18,p);p.setColor(Color.WHITE);p.setTextSize(16);c.drawText("↻ RESET",768,53,p);
         p.setTextSize(13);p.setColor(0xDDFFFFFF);c.drawText("BIRDS  "+Math.max(0,3-shots),790,105,p);
     }
     private void drawAimHint(Canvas c){p.setColor(0xDDFFFFFF);p.setTextSize(15);p.setTypeface(Typeface.create("sans-serif-medium",0));c.drawText("PULL BACK  •  RELEASE TO FLY",255,486,p);}
