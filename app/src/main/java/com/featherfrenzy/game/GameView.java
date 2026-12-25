@@ -145,7 +145,7 @@ public class GameView extends View {
         invalidate();
     }
     private boolean allPigsGone(){for(Pig a:pigs)if(!a.dead)return false;return true;}
-    private void finishShot(){flying=false;launched=true;if(allPigsGone())won=true;else if(shots>=3)lost=true;else{birdX=155;birdY=ground-100;launched=false;}}
+    private void finishShot(){flying=false;launched=true;if(allPigsGone())won=true;else if(shots>=3)lost=true;else{birdX=155;birdY=ground-100;launched=false;}invalidate();}
     @Override public boolean onTouchEvent(MotionEvent e){
         float x=e.getX()*W/getWidth(),y=e.getY()*H/getHeight();
         switch(e.getAction()){
