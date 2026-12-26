@@ -28,7 +28,11 @@ jobs:
         run: |
           set -eu
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          # sdkmanager closes stdin after accepting all licenses; with GitHub's
+          # default pipefail this makes the harmless 'yes' SIGPIPE fail the step.
+          set +o pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          set -o pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Godot 4.4.1 and export templates
