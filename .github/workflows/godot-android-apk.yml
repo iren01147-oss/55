@@ -28,8 +28,6 @@ jobs:
         run: |
           set -eu
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          # sdkmanager closes stdin after accepting all licenses; with GitHub's
-          # default pipefail this makes the harmless 'yes' SIGPIPE fail the step.
           set +o pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           set -o pipefail
@@ -68,9 +66,6 @@ jobs:
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$HOME/.android/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
           EOF
 
       - name: Import project and export APK
@@ -78,7 +73,10 @@ jobs:
           set -euxo pipefail
           mkdir -p godot/build
           godot --headless --editor --path godot --quit
-          godot --headless --path godot --export-debug "Android" godot/build/FeatherFrenzy.apk
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore" \
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey" \
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android" \
+            godot --headless --verbose --path godot --export-debug "Android" godot/build/FeatherFrenzy.apk
           test -s godot/build/FeatherFrenzy.apk
           file godot/build/FeatherFrenzy.apk
 
