@@ -21,8 +21,19 @@ var pigs: Array[RigidBody2D] = []
 var message := "اسحب الطائر إلى الخلف ثم أفلته"
 
 func _ready() -> void:
+	_create_ground()
 	_build_level()
 	set_process(true)
+
+func _create_ground() -> void:
+	var ground := StaticBody2D.new()
+	ground.position = Vector2(640, 590)
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(1600, 40)
+	var collision := CollisionShape2D.new()
+	collision.shape = shape
+	ground.add_child(collision)
+	add_child(ground)
 
 func _physics_process(_delta: float) -> void:
 	if launched and bird and bird.sleeping:
@@ -105,6 +116,9 @@ func _create_bird() -> void:
 	bird.gravity_scale = 1.0
 	bird.freeze = true
 	bird.continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
+	bird.contact_monitor = true
+	bird.max_contacts_reported = 8
+	bird.body_entered.connect(_on_bird_body_entered)
 	var shape := CircleShape2D.new()
 	shape.radius = BIRD_RADIUS
 	var collision := CollisionShape2D.new()
@@ -136,6 +150,14 @@ func _create_pig(pos: Vector2) -> void:
 	body.add_child(collision)
 	add_child(body)
 	pigs.append(body)
+
+func _on_bird_body_entered(body: Node) -> void:
+	if body in pigs and bird and bird.linear_velocity.length() > 150.0:
+		body.queue_free()
+		score += 500
+	elif body in blocks and bird and bird.linear_velocity.length() > 260.0:
+		var impulse := bird.linear_velocity.normalized() * minf(bird.linear_velocity.length() * 0.55, 650.0)
+		body.apply_central_impulse(impulse)
 
 func _check_level_end() -> void:
 	var alive := 0
@@ -217,6 +239,6 @@ func _draw_pig(pos: Vector2) -> void:
 	draw_circle(pos + Vector2(9, -7), 7, Color.WHITE)
 	draw_circle(pos + Vector2(-8, -6), 3, Color("#1d2b20"))
 	draw_circle(pos + Vector2(10, -6), 3, Color("#1d2b20"))
-	draw_ellipse(pos + Vector2(0, 8), Vector2(13, 9), Color("#5ca92c"))
+	draw_colored_polygon(PackedVector2Array([pos + Vector2(-13, 4), pos + Vector2(13, 4), pos + Vector2(10, 15), pos + Vector2(-10, 15)]), Color("#5ca92c"))
 	draw_circle(pos + Vector2(-5, 8), 2.5, Color("#294c1b"))
 	draw_circle(pos + Vector2(5, 8), 2.5, Color("#294c1b"))
