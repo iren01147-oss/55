@@ -1,0 +1,26 @@
+name: Validate Godot game
+
+on:
+  push:
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validate.yml"
+  pull_request:
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-validate.yml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.4.1
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.4.1-stable_linux.x86_64
+          sudo ln -s /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
+      - name: Import and validate project
+        run: godot --headless --editor --path godot --quit
