@@ -72,6 +72,23 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p godot/build
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          preset = Path("godot/export_presets.cfg")
+          content = preset.read_text()
+          replacements = {
+              'keystore/debug=""': f'keystore/debug="{os.environ["HOME"]}/.android/debug.keystore"',
+              'keystore/debug_user=""': 'keystore/debug_user="androiddebugkey"',
+              'keystore/debug_password=""': 'keystore/debug_password="android"',
+          }
+          for old, new in replacements.items():
+              if old not in content:
+                  raise SystemExit(f"Expected Android export setting not found: {old}")
+              content = content.replace(old, new, 1)
+          preset.write_text(content)
+          PY
+          grep -E '^keystore/debug(_user|_password)?=' godot/export_presets.cfg
           godot --headless --editor --path godot --quit
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore" \
           GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey" \
